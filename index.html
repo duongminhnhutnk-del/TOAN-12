@@ -196,6 +196,18 @@ footer .khung{font-size:1rem;line-height:1.7}
 /* Câu tự luận */
 textarea.tl{width:100%;box-sizing:border-box;min-height:7rem;border:1.5px solid #b6c4dc;border-radius:.65rem;padding:.7rem .85rem;font:inherit;line-height:1.55;resize:vertical;background:#fff}
 textarea.tl:focus{outline:2px solid #2563eb;outline-offset:1px}
+
+/* Thẻ cha Toán 10/11/12, rê chuột hiện thẻ con theo kỳ */
+.the-cha-luoi{display:grid;grid-template-columns:repeat(auto-fit,minmax(16rem,1fr));gap:1.3rem;margin:2rem 0 1rem}
+.the-cha{position:relative;border-radius:1rem;padding:2.2rem 1.4rem 1.6rem;color:#fff;text-align:center;cursor:pointer;box-shadow:0 8px 24px #14346e2e;overflow:visible}
+.the-cha h2{font-family:'Playfair Display',serif;font-size:2.1rem;margin:0 0 .4rem}
+.the-cha p{margin:0;opacity:.92}
+.the-cha .kyhieu-cha{font-family:'Playfair Display',serif;font-style:italic;font-size:1.6rem;opacity:.55;letter-spacing:.6rem}
+.the-con{position:absolute;left:50%;top:calc(100% - .4rem);transform:translate(-50%,.6rem);width:min(19rem,92vw);background:#fff;border-radius:.9rem;box-shadow:0 18px 44px #0f172a40;padding:.7rem;display:grid;gap:.5rem;opacity:0;visibility:hidden;transition:.22s;z-index:30}
+.the-cha:hover .the-con,.the-cha:focus-within .the-con,.the-cha.mo .the-con{opacity:1;visibility:visible;transform:translate(-50%,0)}
+.the-con button{border:1.5px solid #dbe4f0;background:#f4f8ff;color:#14346e;font:inherit;font-weight:700;border-radius:.65rem;padding:.75rem 1rem;cursor:pointer;display:flex;justify-content:space-between;align-items:center}
+.the-con button:hover{background:#1d4ed8;color:#fff}
+.the-con button small{font-weight:600;opacity:.75}
 </style>
 </head>
 <body>
@@ -368,13 +380,38 @@ var MINHHOA = '<svg class="minhhoa" viewBox="0 0 480 300" xmlns="http://www.w3.o
           b.kiemTra && nutCheDo(b, 'thi', 'cd-lam', 'lam', 'Làm bài'),
           b.kiemTra && b.kiemTra.cham !== 'sheet' && nutCheDo(b, 'trinh-chieu', 'cd-chieu', 'chieu', 'Trình chiếu'))));
   }
-  var mucNhom = NHOM.map(function (nhom) {
+  var KHOI = [['Toán 10', 'linear-gradient(135deg,#0f766e,#14b8a6)'],
+              ['Toán 11', 'linear-gradient(135deg,#581c87,#9333ea)'],
+              ['Toán 12', 'linear-gradient(135deg,#14346e,#2563eb)']];
+  var KY = ['Giữa kỳ 1', 'Cuối kỳ 1', 'Giữa kỳ 2', 'Cuối kỳ 2'];
+  var vungDe = h('div', { id: 'vung-de' });
+  function chonNhom(nhom, cuon) {
     var ds = D.bai.filter(function (b) { return (b.nhom || 'Toán 12 · Cuối kỳ 1') === nhom; });
-    return [h('h2', { class: 'nhom' }, nhom, h('small', 0, ds.length ? ds.length + ' đề' : '')),
+    vungDe.replaceChildren(
+      h('h2', { class: 'nhom' }, nhom, h('small', 0, ds.length ? ds.length + ' đề' : '')),
       ds.length ? h('ul', { class: 'dsbai' }, ds.map(hangDe))
-                : h('p', { class: 'nhom-trong' }, 'Chưa có đề — sẽ cập nhật khi có đề mới.')];
+                : h('p', { class: 'nhom-trong' }, 'Chưa có đề — sẽ cập nhật khi có đề mới.'));
+    if (cuon !== false) vungDe.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  var theCha = KHOI.map(function (khoi) {
+    var tong = D.bai.filter(function (b) { return (b.nhom || '').indexOf(khoi[0]) === 0; }).length;
+    var con = h('div', { class: 'the-con' }, KY.map(function (ky) {
+      var nhom = khoi[0] + ' · ' + ky;
+      var n = D.bai.filter(function (b) { return (b.nhom || 'Toán 12 · Cuối kỳ 1') === nhom; }).length;
+      return h('button', { type: 'button', on: { click: function (e) { e.stopPropagation(); chonNhom(nhom); } } },
+        'Đề ' + ky.toLowerCase(), h('small', 0, n ? n + ' đề' : 'chưa có đề'));
+    }));
+    var the = h('div', { class: 'the-cha', style: 'background:' + khoi[1], tabindex: '0', role: 'button',
+        'aria-label': khoi[0] + ' — chọn kỳ kiểm tra',
+        on: { click: function () { the.classList.toggle('mo'); } } },
+      h('div', { class: 'kyhieu-cha', 'aria-hidden': 'true' }, '∫ π √'),
+      h('h2', 0, khoi[0]),
+      h('p', 0, tong ? tong + ' đề · rê chuột để chọn kỳ' : 'Rê chuột để chọn kỳ'),
+      con);
+    return the;
   });
-  hien(banner, h('div', { class: 'khung' }, mucNhom));
+  hien(banner, h('div', { class: 'khung' }, h('div', { class: 'the-cha-luoi' }, theCha), vungDe));
+  chonNhom('Toán 12 · Cuối kỳ 1', false);
 }
 
 function khoi(x) {
