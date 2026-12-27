@@ -165,6 +165,12 @@ footer .khung{font-size:1rem;line-height:1.7}
 .bbt td.mui{vertical-align:middle;padding:.2rem}
 .bbt td.mui svg{display:block;width:100%;height:5.2rem;min-width:3rem}
 .bbt td.song{background:repeating-linear-gradient(90deg,#222 0 1.5px,transparent 1.5px 5px,#222 5px 6.5px,transparent 6.5px);width:.7rem;min-width:.7rem}
+
+/* Nút quay về trang chính */
+.nut-ve{display:inline-flex;align-items:center;gap:.45rem;background:#ffffff26;border:1.5px solid #ffffff88;color:#fff;font-weight:600;text-decoration:none;border-radius:2rem;padding:.42rem 1.1rem;margin-bottom:1.1rem}
+.nut-ve:hover{background:#ffffff40}
+.nut-ve-cuoi{display:inline-flex;align-items:center;gap:.45rem;background:#1d4ed8;color:#fff;font-weight:600;text-decoration:none;border-radius:.65rem;padding:.65rem 1.4rem;box-shadow:0 3px 10px #1d4ed833}
+.ve-cuoi{margin:2rem 0 0;text-align:center}
 </style>
 </head>
 <body>
@@ -513,10 +519,11 @@ function dinhTuyen() {
   var t = tab.some(function (x) { return x[0] === p[1]; }) ? p[1] : tab[0][0];
   clearInterval(hen);
   var than = t === 'hoc' ? h('div', { class: 'bai' }, b.muc.map(function (m) { return h('section', 0, h('h2', 0, m.tieuDe), (m.khoi || []).map(khoi)); })) : null;
-  hien(h('div', { class: 'dau' }, h('div', { class: 'khung' }, h('p', 0, b.mon + ' ' + b.lop), h('h1', 0, b.ten), h('nav', { class: 'tab', 'aria-label': 'Phần của bài' }, tab.map(function (x) { return h('a', { href: '#/' + b.ma + '/' + x[0], 'aria-current': x[0] === t && 'page' }, x[1]); })))),
+  hien(h('div', { class: 'dau' }, h('div', { class: 'khung' }, h('a', { href: '#/', class: 'nut-ve' }, '← Quay về trang chính'), h('p', 0, b.mon + ' ' + b.lop), h('h1', 0, b.ten), h('nav', { class: 'tab', 'aria-label': 'Phần của bài' }, tab.map(function (x) { return h('a', { href: '#/' + b.ma + '/' + x[0], 'aria-current': x[0] === t && 'page' }, x[1]); })))),
     h('div', { class: 'khung', id: 'than' }, than));
   // Dựng sau hien() vì hien() dừng đồng hồ cũ
   if (t !== 'hoc') { var e = document.getElementById('than'); e.append(t === 'luyen' ? luyenTap(b) : t === 'trinh-chieu' ? trinhChieu(b) : kiemTra(b)); toan(e); }
+  document.getElementById('than').append(h('p', { class: 've-cuoi' }, h('a', { href: '#/', class: 'nut-ve-cuoi' }, '← Quay về trang chính')));
 }
 addEventListener('hashchange', function () { dinhTuyen(); main.focus(); });
 dinhTuyen();
