@@ -404,7 +404,7 @@ var MINHHOA = '<svg class="minhhoa" viewBox="0 0 480 300" xmlns="http://www.w3.o
     }));
     var the = h('div', { class: 'the-cha', style: 'background:' + khoi[1], tabindex: '0', role: 'button',
         'aria-label': khoi[0] + ' — chọn kỳ kiểm tra',
-        on: { click: function () { the.classList.remove('an-con'); the.classList.toggle('mo'); }, mouseleave: function () { the.classList.remove('an-con'); the.classList.remove('mo'); } } },
+        on: { click: function () { the.classList.remove('an-con'); the.classList.toggle('mo'); }, mouseleave: function () { the.classList.remove('mo'); }, mouseenter: function () { the.classList.remove('an-con'); } } },
       h('div', { class: 'kyhieu-cha', 'aria-hidden': 'true' }, '∫ π √'),
       h('h2', 0, khoi[0]),
       h('p', 0, tong ? tong + ' đề · rê chuột để chọn kỳ' : 'Rê chuột để chọn kỳ'),
