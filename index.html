@@ -176,6 +176,22 @@ footer .khung{font-size:1rem;line-height:1.7}
 .nhom{font-family:'Playfair Display',serif;font-size:1.55rem;color:#14346e;margin:2.2rem 0 .9rem;padding-bottom:.45rem;border-bottom:3px solid #fbbf24;display:flex;align-items:baseline;gap:.7rem}
 .nhom small{font-family:inherit;font-size:.85rem;color:#64748b;font-weight:600}
 .nhom-trong{background:#fff;border:1.5px dashed #b6c4dc;border-radius:.9rem;color:#64748b;padding:1.1rem 1.3rem;margin:0}
+
+/* Thẻ đề kiểu TOANMATH: thanh mục, lưới thẻ có ảnh bìa */
+.nhom{font-family:inherit;font-size:1.15rem;font-weight:800;letter-spacing:.02em;text-transform:uppercase;color:#fff;background:linear-gradient(90deg,#14346e,#1d4ed8);border:0;border-radius:.55rem;padding:.65rem 1.1rem;margin:2.4rem 0 1.1rem}
+.nhom small{color:#fbbf24;font-size:.85rem;text-transform:none}
+.dsbai{display:grid;grid-template-columns:repeat(auto-fill,minmax(16.5rem,1fr));gap:1.15rem;list-style:none;padding:0;margin:0}
+.hangde{display:flex;flex-direction:column;background:#fff;border:1px solid #dbe4f0;border-radius:.8rem;overflow:hidden;box-shadow:0 2px 8px #14346e14;padding:0;margin:0}
+.hangde:hover{transform:translateY(-3px);box-shadow:0 10px 24px #14346e26}
+.bia{position:relative;height:8.2rem;display:flex;align-items:center;justify-content:center;color:#fff;overflow:hidden}
+.bia .ky{white-space:pre-line;font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:700;text-align:center;line-height:1.25;padding:0 .8rem;position:relative;z-index:1;text-shadow:0 2px 8px #0006}
+.bia .kyhieu{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-between;padding:0 .9rem;font-family:'Playfair Display',serif;font-style:italic;font-size:2rem;opacity:.35}
+.hangde .than-the{padding:.95rem 1.05rem 1.05rem;display:flex;flex-direction:column;gap:.55rem;flex:1}
+.hangde b{font-size:1rem;line-height:1.4;color:#14346e}
+.hangde b small{display:block;font-weight:500;color:#64748b;font-size:.83rem;margin-top:.25rem}
+.hangde .chedo{display:grid;grid-template-columns:1fr 1fr;gap:.45rem;margin-top:auto}
+.hangde .chedo a{justify-content:center;padding:.5rem .3rem;font-size:.86rem}
+.nhom-trong{border-radius:.8rem}
 </style>
 </head>
 <body>
@@ -328,15 +344,22 @@ var MINHHOA = '<svg class="minhhoa" viewBox="0 0 480 300" xmlns="http://www.w3.o
   var NHOM = ['Toán 10 · Giữa kỳ 1', 'Toán 10 · Cuối kỳ 1', 'Toán 10 · Giữa kỳ 2', 'Toán 10 · Cuối kỳ 2',
               'Toán 11 · Giữa kỳ 1', 'Toán 11 · Cuối kỳ 1', 'Toán 11 · Giữa kỳ 2', 'Toán 11 · Cuối kỳ 2',
               'Toán 12 · Giữa kỳ 1', 'Toán 12 · Cuối kỳ 1', 'Toán 12 · Giữa kỳ 2', 'Toán 12 · Cuối kỳ 2'];
+  var MAU_BIA = ['linear-gradient(135deg,#14346e,#2563eb)', 'linear-gradient(135deg,#0f766e,#14b8a6)',
+    'linear-gradient(135deg,#7c2d12,#ea580c)', 'linear-gradient(135deg,#581c87,#9333ea)',
+    'linear-gradient(135deg,#831843,#db2777)', 'linear-gradient(135deg,#164e63,#0891b2)'];
   function hangDe(b, i) {
     var co = [b.kiemTra && b.kiemTra.cauHoi.length + ' câu', b.kiemTra && b.kiemTra.phut + ' phút', b.mon + ' ' + b.lop].filter(Boolean).join(' · ');
-    return h('li', { class: 'hangde' }, h('span', { class: 'so-de' }, i + 1),
-      h('b', 0, b.ten, h('small', 0, co)),
-      h('nav', { class: 'chedo', 'aria-label': 'Chế độ học: ' + b.ten },
-        b.muc && b.muc.length && nutCheDo(b, 'hoc', 'cd-giang', 'giang', 'Bài giảng'),
-        (b.luyenTap && b.luyenTap.length || b.kiemTra && b.kiemTra.cham !== 'sheet') && nutCheDo(b, 'luyen', 'cd-luyen', 'luyen', 'Luyện tập'),
-        b.kiemTra && nutCheDo(b, 'thi', 'cd-lam', 'lam', 'Làm bài'),
-        b.kiemTra && b.kiemTra.cham !== 'sheet' && nutCheDo(b, 'trinh-chieu', 'cd-chieu', 'chieu', 'Trình chiếu')));
+    var bia = h('div', { class: 'bia', style: 'background:' + MAU_BIA[i % MAU_BIA.length] },
+      h('span', { class: 'kyhieu', 'aria-hidden': 'true' }, h('span', 0, '∫'), h('span', 0, 'π')),
+      h('span', { class: 'ky' }, (b.nhom || 'Toán 12 · Cuối kỳ 1').replace(' · ', '\n')));
+    return h('li', { class: 'hangde' }, bia,
+      h('div', { class: 'than-the' },
+        h('b', 0, (i + 1) + '. ' + b.ten, h('small', 0, co)),
+        h('nav', { class: 'chedo', 'aria-label': 'Chế độ học: ' + b.ten },
+          b.muc && b.muc.length && nutCheDo(b, 'hoc', 'cd-giang', 'giang', 'Bài giảng'),
+          (b.luyenTap && b.luyenTap.length || b.kiemTra && b.kiemTra.cham !== 'sheet') && nutCheDo(b, 'luyen', 'cd-luyen', 'luyen', 'Luyện tập'),
+          b.kiemTra && nutCheDo(b, 'thi', 'cd-lam', 'lam', 'Làm bài'),
+          b.kiemTra && b.kiemTra.cham !== 'sheet' && nutCheDo(b, 'trinh-chieu', 'cd-chieu', 'chieu', 'Trình chiếu'))));
   }
   var mucNhom = NHOM.map(function (nhom) {
     var ds = D.bai.filter(function (b) { return (b.nhom || 'Toán 12 · Cuối kỳ 1') === nhom; });
