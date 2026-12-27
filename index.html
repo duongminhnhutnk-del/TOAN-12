@@ -153,6 +153,18 @@ footer .khung{font-size:1rem;line-height:1.7}
 .bbt td.song{width:.55rem;min-width:.55rem;padding:0;background:repeating-linear-gradient(90deg,#333 0 1px,transparent 1px 4px,#333 4px 5px,transparent 5px)}
 .cau>svg{max-width:min(27rem,100%);background:#fff;border:1px solid #dbe4f0;border-radius:.6rem;padding:.6rem;margin:.4rem auto .9rem}
 .cau>svg text{font-family:"Times New Roman",Times,serif;font-style:italic}
+
+/* Bảng biến thiên đúng mẫu tkz-tab: không kẻ dọc trong, giá trị cao/thấp, mũi tên chéo */
+.bbt table{border:1.5px solid #222;min-width:min(36rem,100%)}
+.bbt th,.bbt td{border:0;border-bottom:1px solid #222;padding:.45rem .6rem}
+.bbt th:first-child{border-right:1px solid #222;font-style:italic}
+.bbt tr:last-child th,.bbt tr:last-child td{border-bottom:0}
+.bbt tr.hangy td{height:6.2rem;padding:.35rem .4rem}
+.bbt td.cao{vertical-align:top}
+.bbt td.thap{vertical-align:bottom}
+.bbt td.mui{vertical-align:middle;padding:.2rem}
+.bbt td.mui svg{display:block;width:100%;height:5.2rem;min-width:3rem}
+.bbt td.song{background:repeating-linear-gradient(90deg,#222 0 1.5px,transparent 1.5px 5px,#222 5px 6.5px,transparent 6.5px);width:.7rem;min-width:.7rem}
 </style>
 </head>
 <body>
@@ -265,15 +277,22 @@ function deNode(de){
     if(idx>0){
       hangX.push(h('td',{class:'khoang'},''));
       hangD.push(h('td',{class:'khoang'},dau[di++]||''));
-      if(hangY){ var m=ys[yi++]; hangY.push(m==='‖'?h('td',{class:'song'},''):h('td',{class:'mui'},m||'')); }
+      if(hangY){ var m=ys[yi++];
+        if(m==='‖') hangY.push(h('td',{class:'song'},''));
+        else { var len=(m==='↗'); var td=h('td',{class:'mui'});
+          td.innerHTML='<svg viewBox="0 0 100 80" preserveAspectRatio="none" aria-hidden="true"><defs><marker id="mh'+(len?'l':'x')+'" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7z" fill="#111"/></marker></defs><line x1="6" y1="'+(len?72:8)+'" x2="92" y2="'+(len?10:70)+'" stroke="#111" stroke-width="2" marker-end="url(#mh'+(len?'l':'x')+')"/></svg>';
+          hangY.push(td); } }
     }
     var laSong=(dau[di]==='\\(\\parallel\\)'||dau[di]==='‖');
     hangX.push(h('td',0,x));
     hangD.push(laSong?h('td',{class:'song'},''):h('td',0,(idx===0||idx===xs.length-1)?'':(dau[di]||'')));
     if(idx>0&&idx<xs.length-1) di++;
-    if(hangY){ var v=ys[yi++]; hangY.push(v==='‖'?h('td',{class:'song'},''):h('td',0,v||'')); }
+    if(hangY){ var v=ys[yi++];
+      var truoc=ys[yi-2], sau=ys[yi];
+      var cao=(idx===0)?(sau==='↘'):(idx===xs.length-1)?(truoc==='↗'):(truoc==='↗'&&sau==='↘')?true:(truoc==='↘'&&sau==='↗')?false:(sau==='↘');
+      hangY.push(v==='‖'?h('td',{class:'song'},''):h('td',{class:cao?'cao':'thap'},v||'')); }
   });
-  var bang=h('div',{class:'bbt'},h('table',0,h('tr',0,hangX),h('tr',0,hangD),hangY&&h('tr',0,hangY)));
+  var bang=h('div',{class:'bbt'},h('table',0,h('tr',0,hangX),h('tr',0,hangD),hangY&&h('tr',{class:'hangy'},hangY)));
   var truoc=dong.slice(0,bat).join('\n'), sau=dong.slice(bat+soDong).join('\n');
   return h('span',0,truoc&&h('span',{class:'de'},truoc),bang,sau&&h('span',{class:'de'},sau));
 }
