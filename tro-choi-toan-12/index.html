@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Toán 12 — Trò chơi trắc nghiệm online</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;color:#16324a;
+       background:linear-gradient(180deg,#bfe3f7,#e8f4fc 50%,#f4faf2);min-height:100vh}
+  header{background:linear-gradient(90deg,#0b3d66,#0e6ba8);color:#fff;padding:14px 18px;
+         display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+  header b{letter-spacing:.4px} header b span{color:#f5b301}
+  .wrap{max-width:1100px;margin:0 auto;padding:28px 14px 40px}
+  h1{text-align:center;color:#0b3d66;font-size:clamp(30px,6vw,46px)}
+  h1 span{color:#d99300}
+  .sub{text-align:center;color:#5b7a90;margin:10px 0 8px;font-size:18px}
+  .chapter{color:#fff;background:linear-gradient(90deg,#0b3d66,#0e6ba8);border-radius:12px;
+            padding:12px 16px;margin:28px 0 14px;font-size:20px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+  .card{background:#fff;border:1px solid #d7e7f2;border-radius:18px;overflow:hidden;
+        box-shadow:0 10px 28px rgba(11,61,102,.12)}
+  .cover{background:linear-gradient(135deg,#0e6ba8,#1d9e75);color:#fff;padding:22px 18px;text-align:center}
+  .cover .icon{font-size:46px}
+  .cover div{font-weight:800;letter-spacing:1px;margin-top:6px}
+  .body{padding:18px}
+  .body h2{color:#0b3d66;font-size:20px;line-height:1.35}
+  .body p{color:#5b7a90;margin:8px 0 16px;line-height:1.55}
+  a.play{display:block;text-align:center;text-decoration:none;font-weight:900;font-size:18px;
+         color:#3a2400;background:linear-gradient(90deg,#f5b301,#ff8a00);
+         padding:14px;border-radius:14px;box-shadow:0 8px 20px rgba(245,179,1,.4)}
+  footer{background:#0b3d66;color:#fff;text-align:center;padding:16px 12px;font-size:15px}
+  h1,.body h2,.body p,.chapter{font-family:"Latin Modern Roman","STIX Two Text","Times New Roman",serif;}
+
+  /* Giao diện chuyên nghiệp: font bắt mắt, tab/thẻ biểu tượng 3D bóng */
+  body{font-family:"Be Vietnam Pro",system-ui,sans-serif;
+       background:radial-gradient(900px 480px at 8% -5%,rgba(56,189,248,.35),transparent 60%),
+                  radial-gradient(900px 520px at 95% 0%,rgba(245,179,1,.30),transparent 60%),
+                  radial-gradient(800px 600px at 50% 110%,rgba(29,158,117,.22),transparent 60%),
+                  linear-gradient(180deg,#dff2fd,#eef7fd 45%,#f7fbf3)}
+  header{position:sticky;top:0;z-index:60;background:linear-gradient(90deg,#062a4d,#0b3d66 45%,#0e6ba8);
+         box-shadow:0 12px 32px rgba(2,32,71,.35),inset 0 1px 0 rgba(255,255,255,.4);align-items:center}
+  header b{font-family:"Baloo 2","Be Vietnam Pro",sans-serif;font-size:19px;background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,.08));
+           padding:7px 16px;border-radius:99px;border:1px solid rgba(255,255,255,.45);
+           box-shadow:inset 0 2px 3px rgba(255,255,255,.55),0 6px 14px rgba(0,0,0,.25);text-shadow:0 2px 4px rgba(0,0,0,.35)}
+  header>span{font-weight:700;background:rgba(255,255,255,.16);padding:6px 14px;border-radius:99px;border:1px solid rgba(255,255,255,.35)}
+  h1{font-family:"Baloo 2","Be Vietnam Pro",sans-serif;font-weight:800;font-size:clamp(44px,8vw,72px);letter-spacing:.5px;
+     background:linear-gradient(92deg,#0b3d66,#0e6ba8 45%,#1d9e75);-webkit-background-clip:text;background-clip:text;color:transparent;
+     filter:drop-shadow(0 4px 0 rgba(11,61,102,.14)) drop-shadow(0 14px 22px rgba(11,61,102,.22))}
+  h1 span{background:linear-gradient(180deg,#ffd94d,#f5b301 55%,#ff8a00);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .sub{font-weight:600;color:#33566e;max-width:760px;margin:12px auto 4px;background:rgba(255,255,255,.65);
+       border:1px solid rgba(255,255,255,.95);border-radius:99px;padding:10px 20px;
+       box-shadow:inset 0 2px 3px #fff,0 12px 26px rgba(11,61,102,.14);backdrop-filter:blur(6px)}
+  .tabs{position:sticky;top:64px;z-index:55;display:flex;gap:10px;overflow-x:auto;padding:14px 4px 12px;scrollbar-width:none}
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{flex:0 0 auto;display:flex;align-items:center;gap:9px;cursor:pointer;border:1px solid rgba(255,255,255,.95);
+       font-family:"Baloo 2","Be Vietnam Pro",sans-serif;font-size:16px;font-weight:700;color:#0b3d66;
+       background:linear-gradient(180deg,#ffffff,#e3f0fa);border-radius:99px;padding:7px 18px 7px 8px;
+       box-shadow:inset 0 2px 3px #fff,0 4px 0 rgba(11,61,102,.18),0 12px 22px rgba(11,61,102,.16);
+       transition:transform .15s,box-shadow .15s,background .15s,color .15s}
+  .tab:hover{transform:translateY(-3px)}
+  .tab:active{transform:translateY(2px);box-shadow:inset 0 2px 3px #fff,0 1px 0 rgba(11,61,102,.18)}
+  .tab.active{color:#fff;background:linear-gradient(180deg,#38bdf8,#0e6ba8 60%,#0b3d66);
+              box-shadow:inset 0 2px 3px rgba(255,255,255,.7),0 4px 0 #062a4d,0 16px 28px rgba(14,107,168,.45);text-shadow:0 2px 3px rgba(0,0,0,.35)}
+  .tab-ico{width:38px;height:38px;display:grid;place-items:center;font-size:21px;border-radius:14px;
+           background:radial-gradient(circle at 30% 22%,#ffffff 0%,#ffe9a8 28%,#f5b301 62%,#d97706 100%);
+           border:2px solid rgba(255,255,255,.95);
+           box-shadow:inset 0 3px 4px rgba(255,255,255,.95),inset 0 -6px 8px rgba(146,64,14,.45),0 6px 12px rgba(146,64,14,.4);
+           text-shadow:0 2px 3px rgba(0,0,0,.25);transform:perspective(200px) rotateX(8deg)}
+  .tab:nth-child(3n) .tab-ico{background:radial-gradient(circle at 30% 22%,#ffffff 0%,#bae6fd 30%,#38bdf8 62%,#0369a1 100%);
+           box-shadow:inset 0 3px 4px rgba(255,255,255,.95),inset 0 -6px 8px rgba(3,105,161,.5),0 6px 12px rgba(3,105,161,.4)}
+  .tab:nth-child(3n+1) .tab-ico{background:radial-gradient(circle at 30% 22%,#ffffff 0%,#fbcfe8 30%,#ec4899 62%,#9d174d 100%);
+           box-shadow:inset 0 3px 4px rgba(255,255,255,.95),inset 0 -6px 8px rgba(157,23,77,.5),0 6px 12px rgba(157,23,77,.4)}
+  .chapter{font-family:"Baloo 2","Be Vietnam Pro",sans-serif;font-size:22px;border-radius:18px;padding:14px 20px;
+           background:linear-gradient(92deg,#062a4d,#0b3d66 45%,#0e6ba8);border:1px solid rgba(255,255,255,.5);
+           box-shadow:inset 0 2px 3px rgba(255,255,255,.45),inset 6px 0 0 #f5b301,0 16px 32px rgba(11,61,102,.30);
+           text-shadow:0 2px 4px rgba(0,0,0,.4)}
+  .card{border-radius:24px;border:1px solid rgba(255,255,255,.95);
+        box-shadow:0 22px 44px rgba(11,61,102,.16),0 4px 0 rgba(11,61,102,.07),inset 0 1px 0 #fff;
+        transition:transform .2s,box-shadow .2s}
+  .card:hover{transform:translateY(-7px);box-shadow:0 34px 60px rgba(11,61,102,.24),0 8px 0 rgba(11,61,102,.08),inset 0 1px 0 #fff}
+  .cover{position:relative;overflow:hidden;padding:26px 18px 20px}
+  .cover::before{content:"";position:absolute;inset:0;
+        background:radial-gradient(220px 130px at 18% 0%,rgba(255,255,255,.5),transparent 65%),
+                   radial-gradient(180px 180px at 92% 115%,rgba(255,255,255,.28),transparent 65%)}
+  .cover .icon{position:relative;width:88px;height:88px;margin:0 auto;display:grid;place-items:center;font-size:47px;border-radius:30px;
+        background:radial-gradient(circle at 30% 20%,rgba(255,255,255,.98) 0%,rgba(255,255,255,.55) 34%,rgba(255,255,255,.16) 68%,rgba(0,0,0,.14) 100%);
+        border:3px solid rgba(255,255,255,.9);
+        box-shadow:inset 0 4px 6px rgba(255,255,255,.95),inset 0 -10px 14px rgba(0,0,0,.28),0 16px 26px rgba(0,0,0,.32);
+        text-shadow:0 4px 8px rgba(0,0,0,.35);transform:perspective(300px) rotateX(10deg);
+        transition:transform .25s}
+  .card:hover .cover .icon{transform:perspective(300px) rotateX(4deg) rotate(-5deg) scale(1.1)}
+  .cover div:last-child{position:relative;font-family:"Baloo 2","Be Vietnam Pro",sans-serif;font-size:17px;text-shadow:0 3px 6px rgba(0,0,0,.45)}
+  .body h2{font-family:"Baloo 2","Be Vietnam Pro",sans-serif;font-size:21px}
+  .body p{font-family:"Be Vietnam Pro",sans-serif;font-weight:500}
+  a.play{position:relative;overflow:hidden;font-family:"Baloo 2","Be Vietnam Pro",sans-serif;font-size:19px;border-radius:16px;
+         background:linear-gradient(180deg,#ffd94d,#f5b301 55%,#ff8a00);
+         box-shadow:inset 0 2px 3px rgba(255,255,255,.9),0 6px 0 #b45309,0 16px 30px rgba(245,179,1,.45);
+         text-shadow:0 1px 0 rgba(255,255,255,.55);transition:transform .15s,box-shadow .15s,filter .15s}
+  a.play::after{content:"";position:absolute;top:-40%;left:-70%;width:45%;height:190%;transform:rotate(22deg);
+         background:linear-gradient(90deg,transparent,rgba(255,255,255,.75),transparent);transition:left .5s}
+  a.play:hover{transform:translateY(-2px);filter:brightness(1.05);
+         box-shadow:inset 0 2px 3px rgba(255,255,255,.95),0 8px 0 #b45309,0 20px 34px rgba(245,179,1,.5)}
+  a.play:hover::after{left:130%}
+  a.play:active{transform:translateY(4px);box-shadow:inset 0 2px 3px rgba(255,255,255,.7),0 2px 0 #b45309}
+  footer{font-family:"Baloo 2","Be Vietnam Pro",sans-serif;background:linear-gradient(90deg,#062a4d,#0b3d66,#0e6ba8);
+         box-shadow:inset 0 2px 0 rgba(255,255,255,.4)}
+  #btn-sound{font-family:"Baloo 2","Be Vietnam Pro",sans-serif!important;
+         background:linear-gradient(180deg,#ffd94d,#f5b301 60%,#ff8a00)!important;
+         box-shadow:inset 0 2px 3px rgba(255,255,255,.9),0 5px 0 #b45309,0 14px 28px rgba(0,0,0,.35)!important}
+  .hidden-chapter{display:none!important}
+
+</style>
+</head>
+<body>
+<header><b>🎮 TOÁN 12 <span>· TRÒ CHƠI TRẮC NGHIỆM</span></b><span>GV Dương Minh Nhựt</span></header>
+<div class="wrap">
+  <h1>Toán <span>12</span></h1>
+  <p class="sub">🎮 Chơi mà học — 19 bài học, mỗi bài một trò chơi riêng. Ngân hàng 30 câu/bài, làm lại sẽ gặp câu khác!</p>
+<nav class="tabs" aria-label="Lọc theo chương"><button class="tab active" data-filter="all"><span class="tab-ico">🌐</span>Tất cả</button><button class="tab" data-filter="0"><span class="tab-ico">🎡</span>Chương I</button><button class="tab" data-filter="1"><span class="tab-ico">🚂</span>Chương II</button><button class="tab" data-filter="2"><span class="tab-ico">📊</span>Chương III</button><button class="tab" data-filter="3"><span class="tab-ico">🧭</span>Chương IV</button><button class="tab" data-filter="4"><span class="tab-ico">🚀</span>Chương V</button><button class="tab" data-filter="5"><span class="tab-ico">💰</span>Chương VI</button></nav>
+  <h2 class="chapter" data-chapter="0">Chương I · Ứng dụng đạo hàm để khảo sát và vẽ đồ thị hàm số</h2>
+  <div class="grid" data-chapter="0">
+    <div class="card">
+      <div class="cover" style="background:linear-gradient(135deg,#0b3d66,#0e6ba8)"><div class="icon">⛰️</div><div>LEO NÚI CHINH PHỤC</div></div>
+      <div class="body">
+        <h2>Bài 1. Tính đơn điệu và cực trị của hàm số</h2>
+        <p>Ngân hàng 30 câu, mỗi lượt bốc ngẫu nhiên 10 câu · 30 giây mỗi câu · nhạc, vỗ tay, tính điểm và bảng xếp hạng.</p>
+        <a class="play" href="tro-choi/bai01.html?v=20261229-1">🚩 Chơi ngay</a>
+      </div>
+    </div>
+    <div class="card">
+      <div class="cover" style="background:linear-gradient(135deg,#6b4a12,#c98a1b)"><div class="icon">🗺️</div><div>THÁM HIỂM KHO BÁU</div></div>
+      <div class="body">
+        <h2>Bài 2. Giá trị lớn nhất và giá trị nhỏ nhất của hàm số</h2>
+        <p>Ngân hàng 30 câu, mỗi lượt bốc ngẫu nhiên 10 câu · 30 giây mỗi câu · nhạc, vỗ tay, tính điểm và bảng xếp hạng.</p>
+        <a class="play" href="tro-choi/bai02.html?v=20261229-1">🚩 Chơi ngay</a>
+      </div>
+    </div>
+    <div class="card">
+      <div class="cover" style="background:linear-gradient(135deg,#075985,#0284c7)"><div class="icon">⛵</div><div>ĐUA THUYỀN VƯỢT SÓNG</div></div>
+      <div class="body">
+        <h2>Bài 3. Đường tiệm cận của đồ thị hàm số</h2>
+        <p>Ngân hàng 30 câu, mỗi lượt bốc ngẫu nhiên 10 câu · 30 giây mỗi câu · nhạc, vỗ tay, tính điểm và bảng xếp hạng.</p>
+        <a class="play" href="tro-choi/bai03.html?v=20261229-1">🚩 Chơi ngay</a>
+      </div>
+    </div>
+    <div class="card">
+      <div class="cover" style="background:linear-gradient(135deg,#4c1d95,#7c3aed)"><div class="icon">🃏</div><div>LẬT THẺ BÍ ẨN</div></div>
+      <div class="body">
+        <h2>Bài 4. Khảo sát sự biến thiên và vẽ đồ thị của hàm số</h2>
+        <p>Ngân hàng 30 câu, mỗi lượt bốc ngẫu nhiên 10 câu · 30 giây mỗi câu · nhạc, vỗ tay, tính điểm và bảng xếp hạng.</p>
+        <a class="play" href="tro-choi/bai04.html?v=20261229-1">🚩 Chơi ngay</a>
+      </div>
+    </div>
+    <div class="card">
+      <div class="cover" style="background:linear-gradient(135deg,#7a1f1f,#d64541)"><div class="icon">🏎️</div><div>ĐUA XE TỐC ĐỘ</div></div>
+      <div class="body">
+        <h2>Bài 5. Ứng dụng đạo hàm để giải quyết một số vấn đề liên quan đến thực tiễn</h2>
+        <p>Ngân hàng 30 câu, mỗi lượt bốc ngẫu nhiên 10 câu · 30 giây mỗi câu · nhạc, vỗ tay, tính điểm và bảng xếp hạng.</p>
+        <a class="play" href="tro-choi/bai05.html?v=20261229-1">🚩 Chơi ngay</a>
+      </div>
+    </div>
+  </div>
+  <h2 class="chapter" data-chapter="1">Chương II · Vectơ và hệ trục tọa độ trong không gian</h2>
+  <div class="grid" data-chapter="1">
+    <div class="card">
+      <div class="cover" style="background:linear-gradient(135deg,#1b1440,#5b4bc4)"><div class="icon">🚀</div><div>TÊN LỬA VŨ TRỤ</div></div>
+      <div class="body">
+        <h2>Bài 6. Vectơ trong không gian</h2>
+        <p>Ngân hàng 30 câu, mỗi lượt bốc ngẫu nhiên 10 câu · 30 giây mỗi câu · nhạc, vỗ tay, tính điểm và bảng xếp hạng.</p>
+        <a class="play" href="tro-choi/bai06.html?v=20261229-1">🚩 Chơi ngay</a>
+      </div>
+    </div>
+    <div class="card">
+      <div class="cover" style="background:linear-gradient(135deg,#1e293b,#475569)"><div class="icon">🔎</div><div>THÁM TỬ LOGIC</div></div>
+      <div class="body">
+        <h2>Bài 7. Hệ trục tọa độ trong không gian</h2>
+        <p>Ngân hàng 30 câu, mỗi lượt bốc ngẫu nhiên 10 câu · 30 giây mỗi câu · nhạc, vỗ tay, tính điểm và bảng xếp hạng.</p>
+        <a class="play" href="tro-choi/bai07.html?v=20261229-1">🚩 Chơi ngay</a>
+      </div>
+    </div>
+    <div class="card">
+      <div class="cover" style="background:linear-gradient(135deg,#4c1d95,#7c3aed)"><div class="icon">🃏</div><div>LẬT THẺ GHÉP CẶP</div></div>
+      <div class="body">
+        <h2>Bài 8. Biểu thức tọa độ của các phép toán vectơ</h2>
+        <p>Ngân hàng 30 câu, mỗi lượt bốc ngẫu nhiên 10 câu · 30 giây mỗi câu · nhạc, vỗ tay, tính điểm và bảng xếp hạng.</p>
+        <a class="play" href="tro-choi/bai08.html?v=20261229-1">🚩 Chơi ngay</a>
+      </div>
+    </div>
+  </div>
+  <h2 class="chapter" data-chapter="2">Chương III · Các số đặc trưng đo mức độ phân tán của mẫu số liệu ghép nhóm</h2>
+  <div class="grid" data-chapter="2">
+    <div class="card">
+      <div class="cover" style="background:linear-gradient(135deg,#164e63,#0891b2)"><div class="icon">📊</div><div>SĂN DỮ LIỆU</div></div>
+      <div class="body">
+        <h2>Bài 9. Khoảng biến thiên và khoảng tứ phân vị</h2>
+        <p>Ngân hàng 30 câu, mỗi lượt bốc ngẫu nhiên 10 câu · 30 giây mỗi câu · nhạc, vỗ tay, tính điểm và bảng xếp hạng.</p>
+        <a class="play" href="tro-choi/bai09.html?v=20261229-1">🚩 Chơi ngay</a>
+      </div>
+    </div>
+    <div class="card">
+      <div class="cover" style="background:linear-gradient(135deg,#713f12,#ca8a04)"><div class="icon">⚖️</div><div>CÂN BẰNG HOÀN HẢO</div></div>
+      <div class="body">
+        <h2>Bài 10. Phương sai và độ lệch chuẩn</h2>
+        <p>Ngân hàng 30 câu, mỗi lượt bốc ngẫu nhiên 10 câu · 30 giây mỗi câu · nhạc, vỗ tay, tính điểm và bảng xếp hạng.</p>
+        <a class="play" href="tro-choi/bai10.html?v=20261229-1">🚩 Chơi ngay</a>
+      </div>
+    </div>
+  </div>
+  <h2 class="chapter" data-chapter="3">Chương IV · Nguyên hàm và tích phân</h2>
+  <div class="grid" data-chapter="3">
+    <div class="card">
+      <div class="cover" style="background:linear-gradient(135deg,#7a2d6b,#e05299)"><div class="icon">🎡</div><div>VÒNG QUAY MAY MẮN</div></div>
+      <div class="body">
+        <h2>Bài 11. Nguyên hàm</h2>
+        <p>Ngân hàng 30 câu, mỗi lượt bốc ngẫu nhiên 10 câu · 30 giây mỗi câu · nhạc, vỗ tay, tính điểm và bảng xếp hạng.</p>
+        <a class="play" href="tro-choi/bai11.html?v=20261229-1">🚩 Chơi ngay</a>
+      </div>
+    </div>
+    <div class="card">
+      <div class="cover" style="background:linear-gradient(135deg,#111827,#b45309)"><div class="icon">💰</div><div>AI LÀ TRIỆU PHÚ</div></div>
+      <div class="body">
+        <h2>Bài 12. Tích phân</h2>
+        <p>Ngân hàng 30 câu, mỗi lượt bốc ngẫu nhiên 10 câu · 30 giây mỗi câu · nhạc, vỗ tay, tính điểm và bảng xếp hạng.</p>
+        <a class="play" href="tro-choi/bai12.html?v=20261229-1">🚩 Chơi ngay</a>
+      </div>
+    </div>
+    <div class="card">
+      <div class="cover" style="background:linear-gradient(135deg,#7c2d12,#ea580c)"><div class="icon">🧊</div><div>XẾP KHỐI THẦN KỲ</div></div>
+      <div class="body">
+        <h2>Bài 13. Ứng dụng hình học của tích phân</h2>
+        <p>Ngân hàng 30 câu, mỗi lượt bốc ngẫu nhiên 10 câu · 30 giây mỗi câu · nhạc, vỗ tay, tính điểm và bảng xếp hạng.</p>
+        <a class="play" href="tro-choi/bai13.html?v=20261229-1">🚩 Chơi ngay</a>
+      </div>
+    </div>
+  </div>
+  <h2 class="chapter" data-chapter="4">Chương V · Phương pháp tọa độ trong không gian</h2>
+  <div class="grid" data-chapter="4">
+    <div class="card">
+      <div class="cover" style="background:linear-gradient(135deg,#065f46,#10b981)"><div class="icon">🔺</div><div>GHÉP HÌNH TAM GIÁC</div></div>
+      <div class="body">
+        <h2>Bài 14. Phương trình mặt phẳng</h2>
+        <p>Ngân hàng 30 câu, mỗi lượt bốc ngẫu nhiên 10 câu · 30 giây mỗi câu · nhạc, vỗ tay, tính điểm và bảng xếp hạng.</p>
+        <a class="play" href="tro-choi/bai14.html?v=20261229-1">🚩 Chơi ngay</a>
+      </div>
+    </div>
+    <div class="card">
+      <div class="cover" style="background:linear-gradient(135deg,#374151,#6b7280)"><div class="icon">🛤️</div><div>ĐƯỜNG ĐUA SONG SONG</div></div>
+      <div class="body">
+        <h2>Bài 15. Phương trình đường thẳng trong không gian</h2>
+        <p>Ngân hàng 30 câu, mỗi lượt bốc ngẫu nhiên 10 câu · 30 giây mỗi câu · nhạc, vỗ tay, tính điểm và bảng xếp hạng.</p>
+        <a class="play" href="tro-choi/bai15.html?v=20261229-1">🚩 Chơi ngay</a>
+      </div>
+    </div>
+    <div class="card">
+      <div class="cover" style="background:linear-gradient(135deg,#7a2d6b,#e05299)"><div class="icon">🎡</div><div>VÒNG QUAY MAY MẮN</div></div>
+      <div class="body">
+        <h2>Bài 16. Công thức tính góc trong không gian</h2>
+        <p>Ngân hàng 30 câu, mỗi lượt bốc ngẫu nhiên 10 câu · 30 giây mỗi câu · nhạc, vỗ tay, tính điểm và bảng xếp hạng.</p>
+        <a class="play" href="tro-choi/bai16.html?v=20261229-1">🚩 Chơi ngay</a>
+      </div>
+    </div>
+    <div class="card">
+      <div class="cover" style="background:linear-gradient(135deg,#1b1440,#5b4bc4)"><div class="icon">🚀</div><div>TÊN LỬA VŨ TRỤ</div></div>
+      <div class="body">
+        <h2>Bài 17. Phương trình mặt cầu</h2>
+        <p>Ngân hàng 30 câu, mỗi lượt bốc ngẫu nhiên 10 câu · 30 giây mỗi câu · nhạc, vỗ tay, tính điểm và bảng xếp hạng.</p>
+        <a class="play" href="tro-choi/bai17.html?v=20261229-1">🚩 Chơi ngay</a>
+      </div>
+    </div>
+  </div>
+  <h2 class="chapter" data-chapter="5">Chương VI · Xác suất có điều kiện</h2>
+  <div class="grid" data-chapter="5">
+    <div class="card">
+      <div class="cover" style="background:linear-gradient(135deg,#14532d,#16a34a)"><div class="icon">🎲</div><div>TUNG XÚC XẮC MAY MẮN</div></div>
+      <div class="body">
+        <h2>Bài 18. Xác suất có điều kiện</h2>
+        <p>Ngân hàng 30 câu, mỗi lượt bốc ngẫu nhiên 10 câu · 30 giây mỗi câu · nhạc, vỗ tay, tính điểm và bảng xếp hạng.</p>
+        <a class="play" href="tro-choi/bai18.html?v=20261229-1">🚩 Chơi ngay</a>
+      </div>
+    </div>
+    <div class="card">
+      <div class="cover" style="background:linear-gradient(135deg,#1e293b,#475569)"><div class="icon">🔎</div><div>THÁM TỬ LOGIC</div></div>
+      <div class="body">
+        <h2>Bài 19. Công thức xác suất toàn phần và công thức Bayes</h2>
+        <p>Ngân hàng 30 câu, mỗi lượt bốc ngẫu nhiên 10 câu · 30 giây mỗi câu · nhạc, vỗ tay, tính điểm và bảng xếp hạng.</p>
+        <a class="play" href="tro-choi/bai19.html?v=20261229-1">🚩 Chơi ngay</a>
+      </div>
+    </div>
+  </div>
+</div>
+<footer>Giáo viên Dương Minh Nhựt - Trường THPT Nguyễn Hiền - An Giang</footer>
+
+<script>
+(function(){
+  var tabs=document.querySelectorAll(".tab");
+  tabs.forEach(function(tab){
+    tab.addEventListener("click",function(){
+      tabs.forEach(function(t){t.classList.remove("active");});
+      tab.classList.add("active");
+      var f=tab.getAttribute("data-filter");
+      document.querySelectorAll("[data-chapter]").forEach(function(el){
+        el.classList.toggle("hidden-chapter", f!=="all" && el.getAttribute("data-chapter")!==f);
+      });
+      window.scrollTo({top:0,behavior:"smooth"});
+    });
+  });
+})();
+</script>
+<button id="btn-sound" title="Bật/tắt âm thanh" style="position:fixed;right:16px;bottom:16px;z-index:999;background:#f5b301;color:#3a2400;border:none;border-radius:99px;padding:14px 20px;font-size:17px;font-weight:900;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.35);">🔊 Bật nhạc</button>
+<script>
+(function(){
+  let ctx=null, timer=null, step=0, on=false;
+  const MELODY=[523.25,587.33,659.25,783.99,659.25,587.33,523.25,587.33,440,523.25,587.33,659.25,587.33,523.25,440,0,523.25,587.33,659.25,783.99,880,783.99,659.25,587.33,659.25,587.33,523.25,587.33,523.25,0,0,0];
+  function tone(f,dur,vol){
+    const t=ctx.currentTime, o=ctx.createOscillator(), g=ctx.createGain();
+    o.type="triangle"; o.frequency.value=f;
+    g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(vol,t+0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t+dur+0.05);
+  }
+  const btn=document.getElementById("btn-sound");
+  btn.addEventListener("click",function(){
+    if(!ctx) ctx=new (window.AudioContext||window.webkitAudioContext)();
+    if(ctx.state==="suspended") ctx.resume();
+    on=!on;
+    btn.textContent = on ? "🔇 Tắt nhạc" : "🔊 Bật nhạc";
+    try{ localStorage.setItem("tro-choi-am-thanh", on?"on":"off"); }catch(e){}
+    if(on && !timer){
+      timer=setInterval(function(){
+        const f=MELODY[step%MELODY.length];
+        if(f) tone(f,0.24,0.1);
+        if(step%4===0) tone(130.81,0.5,0.07);
+        step++;
+      },250);
+    }
+    if(!on && timer){ clearInterval(timer); timer=null; }
+  });
+})();
+</script>
+</body>
+</html>
